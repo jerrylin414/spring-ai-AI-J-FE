@@ -1,25 +1,25 @@
 import { useMemo } from 'react'
-import './StarryBackground.css'
+import './styles/StarryBackground.css'
 
 function generateStars(count) {
   const stars = []
   for (let i = 0; i < count; i++) {
     const size = Math.random() * 3 + 2
+    const duration = Math.random() * 10 + 15
     stars.push({
       id: i,
-      // 星星从左侧不同位置开始
-      left: Math.random() * -20 - 5,
       top: Math.random() * 100,
       size,
-      duration: Math.random() * 10 + 12,
-      delay: Math.random() * 15,
+      duration,
+      // 负 delay，让每颗星看起来已经在运动中，均匀分布在屏幕各位置
+      delay: -(Math.random() * duration),
     })
   }
   return stars
 }
 
 export default function StarryBackground() {
-  const stars = useMemo(() => generateStars(40), [])
+  const stars = useMemo(() => generateStars(50), [])
 
   return (
     <div className="starry-bg">
@@ -28,7 +28,6 @@ export default function StarryBackground() {
           key={star.id}
           className="star"
           style={{
-            left: `${star.left}%`,
             top: `${star.top}%`,
             width: `${star.size}px`,
             height: `${star.size}px`,

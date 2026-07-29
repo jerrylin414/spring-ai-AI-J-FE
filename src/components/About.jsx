@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n'
 import useScrollReveal from '../hooks/useScrollReveal'
-import './About.css'
+import './styles/About.css'
 
 export default function About() {
   const { t } = useI18n()

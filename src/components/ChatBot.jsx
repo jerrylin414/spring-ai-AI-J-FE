@@ -1,15 +1,37 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useI18n } from '../i18n'
-import './ChatBot.css'
+import './styles/ChatBot.css'
 
 export default function ChatBot() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [conversationId, setConversationId] = useState(null)
+  const [ragMode, setRagMode] = useState(false)
+  const [uploadStatus, setUploadStatus] = useState(null)
+  const [roles, setRoles] = useState([])
+  const [selectedRole, setSelectedRole] = useState('')
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
+  const fileInputRef = useRef(null)
+  const abortControllerRef = useRef(null)
   const { t } = useI18n()
+
+  // 获取角色列表
+  useEffect(() => {
+    fetch('/api/je/roles')
+      .then(res => res.json())
+      .then(data => {
+        if (data.code === 200 && data.object) {
+          const roleList = data.object
+          setRoles(roleList)
+          // 默认选中 jerry，不存在则选第一个
+          const defaultRole = roleList.find(r => r.roleName === 'jerry')
+          setSelectedRole(defaultRole ? defaultRole.roleName : roleList[0]?.roleName || '')
+        }
+      })
+      .catch(err => console.error('获取角色列表失败:', err))
+  }, [])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -32,48 +54,127 @@ export default function ChatBot() {
     const aiIndex = messages.length + 1
     setMessages(prev => [...prev, { role: 'assistant', content: '' }])
 
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     try {
-      const res = await fetch('/api/customer/chat', {
+      const endpoint = ragMode ? '/api/je/chatRag' : '/api/je/chat'
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: text,
+          role: selectedRole,
           conversationId: conversationId || undefined,
         }),
+        signal: controller.signal,
       })
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
+      const newConvId = res.headers.get('X-Conversation-Id')
+      if (newConvId) {
+        setConversationId(newConvId)
+      }
+
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
       let aiContent = ''
+      let buffer = ''
 
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
 
-        const chunk = decoder.decode(value, { stream: true })
-        aiContent += chunk
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() ?? ''
 
+        let delta = ''
+        for (const line of lines) {
+          if (line.startsWith('data:')) {
+            const data = line.slice(5)
+            delta += data
+          }
+        }
+
+        if (delta) {
+          aiContent += delta
+          setMessages(prev => {
+            const updated = [...prev]
+            updated[aiIndex] = { role: 'assistant', content: aiContent }
+            return updated
+          })
+        }
+      }
+
+      if (buffer.startsWith('data:')) {
+        const remaining = buffer.slice(5)
+        if (remaining) {
+          aiContent += remaining
+          setMessages(prev => {
+            const updated = [...prev]
+            updated[aiIndex] = { role: 'assistant', content: aiContent }
+            return updated
+          })
+        }
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        console.log('用户中止了生成')
+      } else {
         setMessages(prev => {
           const updated = [...prev]
-          updated[aiIndex] = { role: 'assistant', content: aiContent }
+          updated[aiIndex] = {
+            role: 'assistant',
+            content: `${t('chatError')}: ${err.message}\n\n${t('chatErrorHint')}`,
+          }
           return updated
         })
       }
-    } catch (err) {
-      setMessages(prev => {
-        const updated = [...prev]
-        updated[aiIndex] = {
-          role: 'assistant',
-          content: `${t('chatError')}: ${err.message}\n\n${t('chatErrorHint')}`,
-        }
-        return updated
-      })
     } finally {
       setLoading(false)
+      abortControllerRef.current = null
       inputRef.current?.focus()
     }
+  }
+
+
+  const stopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
+  }, [])
+
+  // 上传文件到知识库
+  const handleUploadFile = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setUploadStatus({ type: 'loading', message: `正在上传 ${file.name}...` })
+
+    const formData = new FormData()
+    formData.append('file', file)
+
+    try {
+      const res = await fetch('/api/je/uploadFileRag', {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json()
+      if (data.code === 200) {
+        setUploadStatus({ type: 'success', message: data.message })
+      } else {
+        setUploadStatus({ type: 'error', message: data.message })
+      }
+    } catch (err) {
+      setUploadStatus({ type: 'error', message: `上传失败: ${err.message}` })
+    }
+
+    // 3 秒后清除状态
+    setTimeout(() => setUploadStatus(null), 3000)
+    // 重置 input 以便重复上传同一文件
+    e.target.value = ''
   }
 
   const clearChat = () => {
@@ -125,23 +226,86 @@ export default function ChatBot() {
         <div ref={messagesEndRef} />
       </div>
 
+      {/* 上传状态提示 */}
+      {ragMode && uploadStatus && (
+        <div className={`upload-status upload-status-${uploadStatus.type}`}>
+          {uploadStatus.message}
+        </div>
+      )}
+
+      {/* 工具栏：角色选择 + RAG 切换 + 上传文件 */}
+      <div className="chat-toolbar">
+        <select
+          className="role-select"
+          value={selectedRole}
+          onChange={(e) => setSelectedRole(e.target.value)}
+          title="选择 AI 角色"
+        >
+          {roles.map(role => (
+            <option key={role.roleName} value={role.roleName}>
+              {role.roleLabel || role.roleName}
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          className={`rag-toggle ${ragMode ? 'active' : ''}`}
+          onClick={() => setRagMode(prev => !prev)}
+          title={ragMode ? '当前使用知识库回答' : '当前普通对话'}
+        >
+          {ragMode ? '📚 知识库' : '💬 普通'}
+        </button>
+
+        {ragMode && (
+          <>
+            <button
+              type="button"
+              className="upload-btn"
+              onClick={() => fileInputRef.current?.click()}
+              title="上传文件到知识库"
+            >
+              📎 上传
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.docx,.txt,.md"
+              onChange={handleUploadFile}
+              style={{ display: 'none' }}
+            />
+          </>
+        )}
+      </div>
+
       <form className="chat-input-area" onSubmit={sendMessage}>
         <input
           ref={inputRef}
           type="text"
           className="chat-input"
-          placeholder={t('chatPlaceholder')}
+          placeholder={ragMode ? '基于知识库提问...' : t('chatPlaceholder')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={loading}
         />
-        <button
-          type="submit"
-          className="send-btn"
-          disabled={loading || !input.trim()}
-        >
-          {t('chatSend')}
-        </button>
+        {loading ? (
+          <button
+            type="button"
+            className="stop-btn"
+            onClick={stopGeneration}
+            title="停止生成"
+          >
+            ⏹
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="send-btn"
+            disabled={!input.trim()}
+          >
+            {t('chatSend')}
+          </button>
+        )}
       </form>
     </div>
   )

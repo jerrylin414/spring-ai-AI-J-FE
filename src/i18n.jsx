@@ -56,6 +56,61 @@ const translations = {
     // Footer
     footer: '© 2026 Jerry\'s Space. Built with React + Spring AI.',
   },
+  zt: {
+    // Navbar
+    navHome: '首頁',
+    navChat: 'AI 問答',
+    brand: "Jerry's Space",
+
+    // Hero
+    heroGreeting: '你好，我是',
+    heroRole: 'Java 後端開發工程師 · Spring AI 探索者',
+    heroDesc: '熱愛技術，專注於後端架構與 AI 應用開發。這是一個展示我作品的個人空間，也內置了一個基於 Spring AI 的智能問答助手。',
+    heroChatBtn: '試試 AI 問答',
+    heroGithub: 'GitHub',
+
+    // About
+    aboutTitle: '關於我',
+    aboutSubtitle: '不斷學習，持續成長',
+    aboutText: '我是一名對技術充滿熱情的後端工程師，專注於 Java 生態和分布式系統。近期在探索 AI 與後端技術的結合，嘗試用 Spring AI 構建智能應用。喜歡寫乾淨的代碼，相信好的架構能讓複雜變簡單。',
+    aboutTimeline1: 'Java 後端開發',
+    aboutTimeline1Desc: 'Spring Boot + MyBatis 企業級項目開發',
+    aboutTimeline2: '微服務架構',
+    aboutTimeline2Desc: 'Spring Cloud 微服務拆分與治理',
+    aboutTimeline3: 'AI 應用開發',
+    aboutTimeline3Desc: 'Spring AI + LLM 智能應用探索',
+
+    // Skills
+    skillsTitle: '技術棧',
+    skillsSubtitle: '正在使用和關注的技術',
+    skillsBackend: '後端',
+    skillsAI: 'AI / 數據',
+    skillsTools: '工具',
+
+    // Projects
+    projectsTitle: '項目展示',
+    projectsSubtitle: '一些我做過的東西',
+    project1Title: 'AI-J Chat',
+    project1Desc: '基於 Spring AI 的智能問答系統，支持 SSE 流式輸出、多輪對話記憶、RAG 知識庫檢索。',
+    project2Title: 'investhk-bams-be',
+    project2Desc: '企業級後台管理系統後端，包含權限管理、數據導入、審批流等模塊。',
+    project3Title: '更多項目...',
+    project3Desc: '持續開發中，敬請期待。',
+
+    // Chat
+    chatTitle: '智能問答助手',
+    chatStatus: '基於 Spring AI · 支持多輪對話',
+    chatClear: '清空',
+    chatEmpty: '有什麼想問的？',
+    chatEmptyHint: '試試問我關於技術的問題吧',
+    chatPlaceholder: '輸入消息，按 Enter 發送...',
+    chatSend: '發送',
+    chatError: '連接失敗',
+    chatErrorHint: '請確認後端已啟動 (localhost:8088)',
+
+    // Footer
+    footer: '© 2026 Jerry\'s Space. Built with React + Spring AI.',
+  },
   en: {
     // Navbar
     navHome: 'Home',
@@ -116,14 +171,18 @@ const translations = {
 const LanguageContext = createContext()
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState('zh')
+  const [lang, setLang] = useState('en')
 
   const t = useCallback((key) => {
     return translations[lang][key] || key
   }, [lang])
 
   const toggleLang = useCallback(() => {
-    setLang(prev => prev === 'zh' ? 'en' : 'zh')
+    setLang(prev => {
+      if (prev === 'en') return 'zt'
+      if (prev === 'zt') return 'zh'
+      return 'en'
+    })
   }, [])
 
   return (

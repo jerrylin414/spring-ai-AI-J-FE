@@ -13,9 +13,9 @@
 /* === 星星 - 蓝色点点，从左到右漂浮 === */
 .star {
   position: absolute;
+  left: -3%;
   background: var(--blue-400);
   border-radius: 50%;
-  opacity: 0;
   animation: starDrift linear infinite;
   box-shadow: 0 0 6px rgba(54, 169, 250, 0.4), 0 0 12px rgba(54, 169, 250, 0.15);
 }
@@ -23,33 +23,33 @@
 @keyframes starDrift {
   0% {
     opacity: 0;
-    transform: translateX(0) translateY(0) scale(0.5);
+    transform: translateX(0) scale(0.5);
   }
-  10% {
+  8% {
     opacity: 0.8;
-    transform: translateX(10vw) translateY(-3px) scale(1);
+    transform: translateX(8vw) scale(1);
   }
-  30% {
+  25% {
     opacity: 1;
-    transform: translateX(30vw) translateY(2px) scale(1.2);
+    transform: translateX(25vw) scale(1.2);
     box-shadow: 0 0 10px rgba(54, 169, 250, 0.6), 0 0 20px rgba(54, 169, 250, 0.2);
   }
   50% {
     opacity: 0.7;
-    transform: translateX(50vw) translateY(-2px) scale(1);
+    transform: translateX(50vw) scale(1);
   }
-  70% {
+  75% {
     opacity: 0.9;
-    transform: translateX(70vw) translateY(3px) scale(1.1);
+    transform: translateX(75vw) scale(1.1);
     box-shadow: 0 0 8px rgba(54, 169, 250, 0.5), 0 0 16px rgba(54, 169, 250, 0.15);
   }
-  90% {
+  92% {
     opacity: 0.4;
-    transform: translateX(90vw) translateY(-1px) scale(0.8);
+    transform: translateX(92vw) scale(0.8);
   }
   100% {
     opacity: 0;
-    transform: translateX(105vw) translateY(0) scale(0.5);
+    transform: translateX(103vw) scale(0.5);
   }
 }
 
@@ -128,22 +128,22 @@
 .s1 {
   top: 5%;
   left: -10%;
-  animation-duration: 6s;
+  animation-duration: 8s;
   animation-delay: 0s;
 }
 
 .s2 {
   top: 20%;
   left: -10%;
-  animation-duration: 9s;
-  animation-delay: 5s;
+  animation-duration: 12s;
+  animation-delay: 6s;
 }
 
 .s3 {
   top: 50%;
   left: -10%;
-  animation-duration: 7s;
-  animation-delay: 11s;
+  animation-duration: 9s;
+  animation-delay: 13s;
 }
 
 @keyframes shoot {

@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import './Hero.css'
+import './styles/Hero.css'
 
 export default function Hero({ onChatClick }) {
   const { t } = useI18n()

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n'
-import './Navbar.css'
+import './styles/Navbar.css'
 
 export default function Navbar({ currentPage, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -38,7 +38,7 @@ export default function Navbar({ currentPage, onNavigate }) {
             {t('navChat')}
           </button>
           <button className="lang-toggle" onClick={toggleLang} title="Switch language">
-            {lang === 'zh' ? 'EN' : '中'}
+            {lang === 'en' ? '繁' : lang === 'zt' ? '简' : 'EN'}
           </button>
         </div>
       </div>
