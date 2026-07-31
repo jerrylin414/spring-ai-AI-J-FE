@@ -59,16 +59,29 @@ export default function ChatBot() {
 
     try {
       const endpoint = ragMode ? '/api/je/chatRag' : '/api/je/chat'
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: text,
-          role: selectedRole,
-          conversationId: conversationId || undefined,
-        }),
-        signal: controller.signal,
-      })
+      const params = new URLSearchParams();
+      params.append('message', text);
+      params.append('role', selectedRole);
+      if (conversationId) {
+        params.append('conversationId', conversationId || undefined);
+      }
+      const url = `${endpoint}?${params.toString()}`;
+
+
+      // const res = await fetch(endpoint, {
+      //   method: 'GET',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({
+      //     message: text,
+      //     role: selectedRole,
+      //     conversationId: conversationId || undefined,
+      //   }),
+      //   signal: controller.signal,
+      // })
+      const res = await fetch(url, {
+        method: 'GET',
+        signal: controller.signal
+      });
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
