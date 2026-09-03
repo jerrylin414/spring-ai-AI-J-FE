@@ -33,7 +33,7 @@ export default function Hero({ onChatClick }) {
             <span>💬</span> {t('heroChatBtn')}
           </button>
           <a
-            href="https://github.com/"
+            href="https://github.com/jerrylin414"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary"

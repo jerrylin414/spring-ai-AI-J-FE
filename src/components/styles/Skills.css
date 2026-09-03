@@ -61,3 +61,13 @@
   background: var(--blue-100);
   border-color: var(--blue-200);
 }
+
+@media (max-width: 600px) {
+  .skills-section {
+    padding: 40px 0;
+  }
+
+  .skill-card {
+    padding: 18px;
+  }
+}

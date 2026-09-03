@@ -11,16 +11,19 @@ export default function Projects() {
       title: t('project1Title'),
       desc: t('project1Desc'),
       tags: ['Spring AI', 'SSE', 'RAG', 'Qwen'],
+      repoUrl: 'https://github.com/jerrylin414/spring-ai-project',
     },
     {
       title: t('project2Title'),
       desc: t('project2Desc'),
       tags: ['Spring Boot', 'MyBatis', 'MySQL', 'Permission'],
+      repoUrl: 'https://github.com/jerrylin414',
     },
     {
       title: t('project3Title'),
       desc: t('project3Desc'),
-      tags: ['Coming Soon'],
+      tags: ['Spring Boot 3', 'Spring Security', 'MyBatis', 'MySQL', 'Thymeleaf', 'PDFBox', 'EasyExcel', 'Log4j2', 'OkHttp'],
+      repoUrl: 'https://erecruit.ams.gov.hk/en/index.html',
     },
   ]
 
@@ -42,6 +45,16 @@ export default function Projects() {
                 <span className="project-tag" key={j}>{tag}</span>
               ))}
             </div>
+            {proj.repoUrl && (
+              <a
+                className="project-link"
+                href={proj.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('projectView')} →
+              </a>
+            )}
           </div>
         ))}
       </div>

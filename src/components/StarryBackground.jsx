@@ -19,7 +19,7 @@ function generateStars(count) {
 }
 
 export default function StarryBackground() {
-  const stars = useMemo(() => generateStars(50), [])
+  const stars = useMemo(() => generateStars(25), [])
 
   return (
     <div className="starry-bg">

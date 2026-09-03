@@ -97,3 +97,30 @@
   font-size: 14px;
   color: var(--gray-400);
 }
+
+@media (max-width: 600px) {
+  .section-title {
+    font-size: 22px;
+  }
+
+  .section-subtitle {
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .about-card {
+    padding: 20px;
+  }
+
+  .about-text {
+    font-size: 14px;
+  }
+
+  .timeline {
+    padding-left: 24px;
+  }
+
+  .timeline-content {
+    padding: 12px 16px;
+  }
+}

@@ -7,9 +7,9 @@ export default function About() {
   const [ref, isVisible] = useScrollReveal()
 
   const timeline = [
-    { year: '2024', title: t('aboutTimeline1'), desc: t('aboutTimeline1Desc') },
-    { year: '2025', title: t('aboutTimeline2'), desc: t('aboutTimeline2Desc') },
-    { year: '2026', title: t('aboutTimeline3'), desc: t('aboutTimeline3Desc') },
+    { year: t('aboutTimeline1Year'), title: t('aboutTimeline1'), desc: t('aboutTimeline1Desc') },
+    { year: t('aboutTimeline2Year'), title: t('aboutTimeline2'), desc: t('aboutTimeline2Desc') },
+    { year: t('aboutTimeline3Year'), title: t('aboutTimeline3'), desc: t('aboutTimeline3Desc') },
   ]
 
   return (
