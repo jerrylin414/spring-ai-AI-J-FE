@@ -9,6 +9,7 @@ export default function Contact() {
   const contacts = [
     { icon: '📧', label: 'Email', href: 'mailto:jerrylin414@gmail.com', value: 'jerrylin414@gmail.com' },
     { icon: '🐙', label: 'GitHub', href: 'https://github.com/jerrylin414', value: 'jerrylin414' },
+    { icon: '📱', label: 'Phone', href: 'tel:+85255055156', value: '+852 5505 5156' },
     { icon: '💬', label: 'WeChat', href: null, value: 'Jerry_Lam414' },
   ]
 
